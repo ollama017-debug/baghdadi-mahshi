@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-import { supabase, Category, MenuItem, ItemImage } from '@/lib/supabase';
-import { Plus, Edit2, Trash2, X, Save, ChefHat, Star, Image as ImageIcon, Upload, Percent, Loader2 } from 'lucide-react';
+import { supabase, Category, MenuItem } from '@/lib/supabase';
+import { Plus, Edit2, Trash2, X, Save, ChefHat, Star, Upload, Percent, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 
 export default function ItemsPage() {

@@ -49,7 +49,7 @@ export const playNotificationSound = () => {
     audio.play().catch(() => {
       // تجاهل الخطأ إذا لم يتم تشغيل الصوت
     });
-  } catch (error) {
+  } catch {
     // تجاهل الخطأ
   }
 };

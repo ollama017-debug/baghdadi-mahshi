@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { supabase, Category, MenuItem, Settings, ItemImage } from '@/lib/supabase';
+import { supabase, Category, MenuItem, Settings } from '@/lib/supabase';
 import { MapPin, Phone, Clock, ChefHat, Star, ShoppingCart, X, Plus, Minus, Send, Percent } from 'lucide-react';
 import Image from 'next/image';
 
@@ -65,10 +65,6 @@ export default function Home() {
       setLoading(false);
     }
   };
-
-  const filteredItems = selectedCategory
-    ? menuItems.filter(item => item.category_id === selectedCategory)
-    : menuItems;
 
   const addToCart = (item: MenuItem) => {
     setCart(prev => {

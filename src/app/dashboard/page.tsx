@@ -1,18 +1,31 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, Order, OrderItem, MenuItem } from '@/lib/supabase';
 import { FolderOpen, UtensilsCrossed, ClipboardList, TrendingUp, ArrowUpLeft, ChefHat } from 'lucide-react';
 import Link from 'next/link';
 
 export default function DashboardPage() {
-  const [stats, setStats] = useState({
+  interface DashboardStats {
+    categories: number;
+    items: number;
+    pendingOrders: number;
+    todayOrders: number;
+  }
+
+  interface DashboardOrderItem extends OrderItem {
+    menu_item: Pick<MenuItem, 'name_ar'>;
+  }
+
+  type DashboardOrder = Order & { items?: DashboardOrderItem[] };
+
+  const [stats, setStats] = useState<DashboardStats>({
     categories: 0,
     items: 0,
     pendingOrders: 0,
     todayOrders: 0,
   });
-  const [recentOrders, setRecentOrders] = useState<any[]>([]);
+  const [recentOrders, setRecentOrders] = useState<DashboardOrder[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -251,7 +264,7 @@ export default function DashboardPage() {
                   </span>
                 </div>
                 <div className="text-sm text-gray-500 mr-13 mb-2">
-                  {order.items?.map((item: any) => item.menu_item?.name_ar).join('، ') || 'لا توجد عناصر'}
+                  {order.items?.map((item) => item.menu_item?.name_ar).join('، ') || 'لا توجد عناصر'}
                 </div>
                 <div className="flex items-center justify-between text-sm mr-13">
                   <span className="text-gray-400">
