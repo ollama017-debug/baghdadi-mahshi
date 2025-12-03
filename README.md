@@ -102,3 +102,7 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+### ملاحظة بخصوص مسار المشروع في Vercel
+
+تمت إضافة مسار بديل داخل المستودع (`https:/github.com/wbtio/baghdadi-mahshi`) يحتوي على روابط رمزية لملفات المشروع، حتى يتوافق مع إعداد "Root Directory" الموجود في مشروع Vercel الحالي. إذا قمت بتغيير إعداد المسار الجذري في Vercel إلى المسار الصحيح (جذر المستودع)، يمكنك إزالة هذا المجلد البديل أو تجاهله. في الوقت الحالي يضمن هذا المسار أن عملية البناء لن تفشل بسبب مسار غير موجود.
