@@ -15,7 +15,8 @@ import {
   Menu,
   X,
   Bell,
-  User
+  User,
+  BarChart3
 } from 'lucide-react';
 
 export default function DashboardLayout({
@@ -73,6 +74,7 @@ export default function DashboardLayout({
     { href: '/dashboard/categories', icon: FolderOpen, label: 'الأقسام' },
     { href: '/dashboard/items', icon: UtensilsCrossed, label: 'الأطباق' },
     { href: '/dashboard/orders', icon: ClipboardList, label: 'الطلبات' },
+    { href: '/dashboard/reports', icon: BarChart3, label: 'التقارير' },
     { href: '/dashboard/settings', icon: Settings, label: 'الإعدادات' },
   ];
 
@@ -83,6 +85,7 @@ export default function DashboardLayout({
       case '/dashboard/items': return 'إدارة الأطباق';
       case '/dashboard/orders': return 'إدارة الطلبات';
       case '/dashboard/settings': return 'الإعدادات';
+      case '/dashboard/reports': return 'التقارير';
       default: return 'لوحة التحكم';
     }
   };
