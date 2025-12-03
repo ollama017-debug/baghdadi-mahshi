@@ -29,9 +29,10 @@ export default function LoginPage() {
       if (data.user) {
         router.push('/dashboard');
       }
-    } catch (err: any) {
-      setError(err.message === 'Invalid login credentials' 
-        ? 'بيانات الدخول غير صحيحة' 
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'حدث خطأ أثناء تسجيل الدخول';
+      setError(message === 'Invalid login credentials'
+        ? 'بيانات الدخول غير صحيحة'
         : 'حدث خطأ أثناء تسجيل الدخول');
     } finally {
       setLoading(false);

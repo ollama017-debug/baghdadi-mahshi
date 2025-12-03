@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, Order, OrderItem, MenuItem, Category } from '@/lib/supabase';
 import {
   BarChart,
   Bar,
@@ -24,9 +24,7 @@ import {
   TrendingDown,
   DollarSign,
   ShoppingCart,
-  Users,
   Package,
-  Calendar,
   ArrowUpRight,
   ArrowDownRight,
 } from 'lucide-react';
@@ -35,36 +33,68 @@ import {
 const COLORS = ['#d4a574', '#8b5a2b', '#c49a6c', '#a0522d', '#deb887', '#cd853f'];
 
 export default function ReportsPage() {
+  interface ReportOrderItem extends OrderItem {
+    menu_item?: Pick<MenuItem, 'name_ar' | 'price'> & {
+      category?: Pick<Category, 'name_ar'>;
+    };
+  }
+
+  type ReportOrder = Order & { items?: ReportOrderItem[] };
+
   const [loading, setLoading] = useState(true);
-  const [orders, setOrders] = useState<any[]>([]);
-  const [items, setItems] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
+  const [orders, setOrders] = useState<ReportOrder[]>([]);
+  const [categoriesCount, setCategoriesCount] = useState(0);
+  const [itemsCount, setItemsCount] = useState(0);
   const [dateRange, setDateRange] = useState('week'); // week, month, year
 
+  // جلب البيانات عند تحميل الصفحة
   useEffect(() => {
-    fetchData();
+    let isMounted = true;
+
+    const loadData = async () => {
+      try {
+        const [ordersRes, itemsCountRes, categoriesCountRes] = await Promise.all([
+          supabase
+            .from('orders')
+            .select(`
+              *,
+              items:order_items(
+                *,
+                menu_item:menu_items(
+                  name_ar,
+                  price,
+                  category:categories(name_ar)
+                )
+              )
+            `)
+            .order('created_at', { ascending: false }),
+          supabase.from('menu_items').select('*', { count: 'exact', head: true }),
+          supabase.from('categories').select('*', { count: 'exact', head: true }),
+        ]);
+
+        if (!isMounted) return;
+
+        setOrders((ordersRes.data as ReportOrder[]) || []);
+        setItemsCount(itemsCountRes.count || 0);
+        setCategoriesCount(categoriesCountRes.count || 0);
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+
+      if (isMounted) {
+        setLoading(false);
+      }
+    };
+
+    void loadData();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const [ordersRes, itemsRes, categoriesRes] = await Promise.all([
-        supabase.from('orders').select('*').order('created_at', { ascending: false }),
-        supabase.from('items').select('*'),
-        supabase.from('categories').select('*'),
-      ]);
-
-      setOrders(ordersRes.data || []);
-      setItems(itemsRes.data || []);
-      setCategories(categoriesRes.data || []);
-    } catch (error) {
-      console.error('Error fetching data:', error);
-    }
-    setLoading(false);
-  };
-
   // حساب إجمالي المبيعات
-  const totalSales = orders.reduce((sum, order) => sum + (order.total || 0), 0);
+  const totalSales = orders.reduce((sum, order) => sum + (order.total_amount || 0), 0);
   
   // حساب عدد الطلبات المكتملة
   const completedOrders = orders.filter(o => o.status === 'completed').length;
@@ -81,7 +111,7 @@ export default function ReportsPage() {
     orders.forEach(order => {
       const date = new Date(order.created_at);
       const dayIndex = date.getDay();
-      salesByDay[dayIndex] += order.total || 0;
+      salesByDay[dayIndex] += order.total_amount || 0;
       ordersCountByDay[dayIndex] += 1;
     });
 
@@ -100,7 +130,7 @@ export default function ReportsPage() {
     orders.forEach(order => {
       const date = new Date(order.created_at);
       const monthIndex = date.getMonth();
-      salesByMonth[monthIndex] += order.total || 0;
+      salesByMonth[monthIndex] += order.total_amount || 0;
     });
 
     return months.map((month, index) => ({
@@ -114,7 +144,8 @@ export default function ReportsPage() {
     const statusCounts: { [key: string]: number } = {};
     const statusLabels: { [key: string]: string } = {
       pending: 'قيد الانتظار',
-      processing: 'قيد التحضير',
+      preparing: 'قيد التحضير',
+      ready: 'جاهز',
       completed: 'مكتمل',
       cancelled: 'ملغي',
     };
@@ -136,8 +167,8 @@ export default function ReportsPage() {
 
     orders.forEach(order => {
       if (order.items && Array.isArray(order.items)) {
-        order.items.forEach((item: any) => {
-          const itemName = item.name || 'غير معروف';
+        order.items.forEach((item) => {
+          const itemName = item.menu_item?.name_ar || 'غير معروف';
           itemSales[itemName] = (itemSales[itemName] || 0) + (item.quantity || 1);
         });
       }
@@ -150,25 +181,6 @@ export default function ReportsPage() {
         name,
         الكمية: count,
       }));
-  };
-
-  // بيانات المبيعات حسب الفئة
-  const getCategorySalesData = () => {
-    const categorySales: { [key: string]: number } = {};
-
-    orders.forEach(order => {
-      if (order.items && Array.isArray(order.items)) {
-        order.items.forEach((item: any) => {
-          const category = item.category || 'أخرى';
-          categorySales[category] = (categorySales[category] || 0) + (item.price * (item.quantity || 1));
-        });
-      }
-    });
-
-    return Object.entries(categorySales).map(([name, value]) => ({
-      name,
-      value,
-    }));
   };
 
   if (loading) {
@@ -495,7 +507,7 @@ export default function ReportsPage() {
               </tr>
               <tr className="border-b border-gray-50 hover:bg-gray-50">
                 <td className="py-3 px-4 text-sm text-gray-800">عدد الأطباق</td>
-                <td className="py-3 px-4 text-sm font-semibold text-gray-800">{items.length}</td>
+                <td className="py-3 px-4 text-sm font-semibold text-gray-800">{itemsCount}</td>
                 <td className="py-3 px-4">
                   <span className="inline-flex items-center gap-1 text-sm text-green-600">
                     <TrendingUp className="w-4 h-4" /> +5.0%
@@ -504,7 +516,7 @@ export default function ReportsPage() {
               </tr>
               <tr className="hover:bg-gray-50">
                 <td className="py-3 px-4 text-sm text-gray-800">عدد الأقسام</td>
-                <td className="py-3 px-4 text-sm font-semibold text-gray-800">{categories.length}</td>
+                <td className="py-3 px-4 text-sm font-semibold text-gray-800">{categoriesCount}</td>
                 <td className="py-3 px-4">
                   <span className="inline-flex items-center gap-1 text-sm text-gray-500">
                     — 0%

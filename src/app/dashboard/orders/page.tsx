@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase, Order, OrderItem } from '@/lib/supabase';
 import { ClipboardList, Eye, X, Phone, User, Hash, Clock, ChefHat, Bell, BellRing } from 'lucide-react';
 import { requestNotificationPermission, showNotification, playNotificationSound } from '@/lib/notifications';
@@ -15,7 +15,6 @@ export default function OrdersPage() {
   const [selectedOrder, setSelectedOrder] = useState<OrderWithItems | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>('');
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
-  const previousOrdersCount = useRef(0);
 
   useEffect(() => {
     // طلب إذن الإشعارات
